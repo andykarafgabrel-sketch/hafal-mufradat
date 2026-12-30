@@ -6681,7 +6681,7 @@ function profil(){
  tglBtn.textContent=pg.aktif?"✅ Pengingat aktif":"Aktifkan pengingat";
  tglBtn.onclick=async()=>{
   const gg=game();gg.pengingat={jam:jam.value,aktif:!pg.aktif};simpanGame(gg);
-  if(gg.pengingat.aktif&&"Notification" in window&&Notification.permission==="default")await Notification.requestPermission();
+  if(gg.pengingat.aktif&&"Notification" in window&&Notification.permission==="default")await Notification.requestPermission(); await jadwalkanPengingatNative();
   profil();
  };barPg.appendChild(tglBtn);
  tombol("📅 Pasang di Kalender HP (paling pasti bunyi)",()=>unduhICS(jam.value),"",kartuPg);
@@ -6704,6 +6704,8 @@ function unduhICS(jam){
  a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));
  a.download="pengingat-hafal-mufradat.ics";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
+
+async function jadwalkanPengingatNative(){try{const LN=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;if(!LN)return;const g=game(),pg=g.pengingat||{};await LN.cancel({notifications:[{id:1}]});if(!pg.aktif)return;const izin=await LN.requestPermissions();if(izin.display!=='granted')return;const p=(pg.jam||'19:00').split(':').map(Number);await LN.schedule({notifications:[{id:1,title:'Hafal Mufradat',body:'Waktunya latihan hari ini. Target 10 kata, streak jangan sampai putus!',schedule:{on:{hour:p[0],minute:p[1]},repeats:true,allowWhileIdle:true}}]});}catch(e){}}
 function cekPengingat(){
  const g=game(),pg=g.pengingat;
  if(!pg||!pg.aktif)return;
@@ -6722,7 +6724,7 @@ function cekPengingat(){
  }
  toastHadiah("⏰ Waktunya latihan!",pesan);
 }
-setInterval(cekPengingat,60000);setTimeout(cekPengingat,1500);
+setInterval(cekPengingat,60000);setTimeout(cekPengingat,1500);setTimeout(jadwalkanPengingatNative,2000);
 function toko(){
  halaman("🛍️ Toko Hadiah");
  const g=game();g.punya=g.punya||[];
