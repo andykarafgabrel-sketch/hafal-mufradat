@@ -24,6 +24,8 @@ jobs:
         run: |
           python3 -c "p='android/app/src/main/AndroidManifest.xml';s=open(p).read();i='<uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\"/><uses-permission android:name=\"android.permission.SCHEDULE_EXACT_ALARM\"/><uses-permission android:name=\"android.permission.RECEIVE_BOOT_COMPLETED\"/>';open(p,'w').write(s if 'POST_NOTIFICATIONS' in s else s.replace('</manifest>',i+'</manifest>'))"
       - run: npx cap sync android
+      - name: Pakai keystore tetap
+        run: mkdir -p ~/.android && cp debug.keystore ~/.android/debug.keystore
       - name: Build APK
         working-directory: android
         run: ./gradlew assembleDebug
